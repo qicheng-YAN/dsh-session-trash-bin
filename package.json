@@ -28,7 +28,8 @@
     "docs/*.png",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "screenshots.json"
   ],
   "engines": {
     "node": ">=22.19.0"
