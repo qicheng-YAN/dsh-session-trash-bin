@@ -39,9 +39,11 @@ install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<40-hex-sha>")
 
 ## 删除到底删了什么
 
+`<DSH_HOME>` 指 Harness 的数据目录，默认是 `C:\Users\<你的用户名>\.dsh`（可用环境变量 `DSH_HOME` 覆盖）。
+
 | 阶段 | 磁盘状态 |
 | --- | --- |
-| 点「删除会话」 | 会话目录整体移到 `C:\Users\12151\.dsh\.dsh-session-trash\files\<sessionId>\`（15 天内仍占盘，这是可恢复的代价） |
+| 点「删除会话」 | 会话目录整体移到 `<DSH_HOME>\.dsh-session-trash\files\<sessionId>\`（15 天内仍占盘，这是可恢复的代价） |
 | 点「彻底删除」/「清空回收站」 | 递归删除该目录，不可恢复 |
 | 超过保留期 | 自动清扫，同样真删 |
 
@@ -71,7 +73,7 @@ install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<40-hex-sha>")
 
 ![空回收站](docs/trash-empty.png)
 
-> 三张截图为早期默认 30 天版本，实际默认保留 15 天，界面文案会显示当前保留天数。
+> 截图为按真实界面样式还原的示意，使用 `demo-project` / `design-system` 等占位工作区与占位会话标题，不含任何真实用户数据。
 
 ## 数据
 
