@@ -17,7 +17,8 @@
 
 ```text
 install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<40-hex-sha>")
-```n
+```
+
 本地目录安装：
 
 在 DSH 插件市场里搜索 `dsh-session-trash-bin` 安装，或在会话中让 Agent 安装：
