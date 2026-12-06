@@ -200,7 +200,8 @@ class TrashStore {
   }
 
   /**
-   * Delete one entry's files for good: the moved log directory plus any derived projection cache.
+   * Delete one entry's files for good: the moved log directory plus any derived projection cache,
+   * then drop its archive flag so the registry carries no stale hidden id.
    * @param entry - entry whose files leave the disk.
    */
   async discardFiles(entry) {
@@ -208,6 +209,7 @@ class TrashStore {
       await fs.rm(entry.trashedDir, { recursive: true, force: true }).catch(() => {})
     }
     await fs.rm(await this.projectionCachePath(entry.sessionId), { force: true }).catch(() => {})
+    await this.unarchive(entry.sessionId)
   }
 
   /**

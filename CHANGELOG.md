@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- 彻底删除 / 清空 / 到期清扫时，额外调用 `unarchiveSession` 清掉该会话的归档标记，避免 `<DSH_HOME>/storages/workspace.json` 里留下「已删除但仍标为归档」的 id。
+- 文档：README 用 `<DSH_HOME>` 占位符替代本机绝对路径；`docs/` 截图改为不含真实数据的中性示意。
+
 ## 1.0.0
 
 首个公开发布版本。

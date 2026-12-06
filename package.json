@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-trash-bin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Delete sessions into a 15-day recycle bin: sidebar entry, workspace-grouped trash, restore and permanent delete.",
   "license": "MIT",
