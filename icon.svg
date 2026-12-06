@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Session recycle bin">
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#eef2f7"/>
+  <g fill="none" stroke="#247bbf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 22h32"/>
+    <path d="M25 22v-5h14v5"/>
+    <path d="M20 22l2.6 24.5a3 3 0 0 0 3 2.7h12.8a3 3 0 0 0 3-2.7L44 22"/>
+    <path d="M27 30v11M37 30v11"/>
+  </g>
+</svg>

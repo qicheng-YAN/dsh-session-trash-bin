@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session Recycle Bin",
+    "description": "Move deleted sessions into a recycle bin grouped by workspace: restore or delete them permanently, keep them for 15 days before automatic cleanup, and empty the whole bin at once."
+  }
+}
