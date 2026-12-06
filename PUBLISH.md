@@ -1,49 +1,29 @@
-# 发布到 DSH 插件市场 — 操作手册
+# 发布方式（不只 npm）
 
-> 包名：**`dsh-session-trash-bin`**。`dsh-session-trash` 这个 npm 名已被社区另一位作者占用（`qingyu321`，BSD-3-Clause，2026-08 发布），因此本包改用 `-bin` 后缀，归属与实现均独立。
+DSH 插件市场（`dsh-m`）有**两个目录**：
 
-DSH 插件市场（`dsh-m`）有**两个目录**，收录方式不同：
-
-| 目录 | 数据来源 | 怎么进 |
+| 目录 | 数据来源 | 收录方式 |
 | --- | --- | --- |
-| 社区目录（6000+ 条） | npm 包 `dsh-plugin-catalog` 的 `plugins.json`（由 `awesome-dsh-plugin` 的 GitHub Actions 每日构建生成，条目带 `source.type = "npm"`） | **把包发布到 npm（公开）**，下一轮构建自动收录 |
-| 精选目录（人工策展） | `iasiv5/dsh-m` 仓库里的 `registry.json` | 向该仓库提 PR，往 `plugins` 数组加一条 |
+| 精选目录（36 条，人工策展） | `iasiv5/dsh-m` 仓库的 `registry.json`，条目 `source` 支持 `npm` **或 `github`** | 提 PR；一次性人工审核 |
+| 社区目录（6000+ 条） | npm 包 `dsh-plugin-catalog`（每日从 npm 构建） | 只能通过公开的 npm 包收录 |
 
-本包已按公开 npm 包的要求整理好（无 `private`、有 `license` / `keywords` / `engines` / `publishConfig.access=public`，`npm pack --dry-run` 验证过 tarball）。剩下的是需要账号的两步。
+所以**不发 npm 也能进市场**，走精选目录的 github 源即可。当前仓库已经 `git init` 并完成首个提交（分支 `main`，commit `9a0fe50`），推上 GitHub 就能提 PR。
 
-## 第 1 步：发布到 npm（进社区目录）
+## 路线 A（推荐）：GitHub 仓库 + 精选目录
 
-本机当前**未登录 npm**（`npm whoami` → `ENEEDAUTH`，也没有 `~/.npmrc`），所以需要先认证。任选一种：
+### A1. 推到 GitHub（你操作，一次性）
 
-```powershell
-# A. 交互登录（会打开浏览器，或要求输入一次性密码）
-npm login
-
-# B. 用网页生成的只读/发布 token（在 npmjs.com → Access Tokens 创建 Classic Token，权限 Publish）
-"//registry.npmjs.org/:_authToken=npm_xxxxxxxx" | Out-File -Encoding ascii "$env:USERPROFILE\.npmrc"
-```
-
-然后发布：
+在 GitHub 新建**空**仓库 `dsh-session-trash-bin`，然后：
 
 ```powershell
 cd D:\deepseekHarness\Dsh_Project\plugins\dsh-session-trash-bin
-npm publish            # publishConfig 已声明 registry + access=public
-npm view dsh-session-trash-bin version
+git remote add origin https://github.com/<你的用户名>/dsh-session-trash-bin.git
+git push -u origin main
 ```
 
-发布前自检：`npm pack --dry-run`，应只打出
-`index.js`、`client.js`、`cordis.patch.yml`、`icon.svg`、`locale/*.json`、`docs/*.png`、`README.md`、`LICENSE`、`CHANGELOG.md`
-（实测 package 198 kB / unpacked 243 kB）。
+### A2. 给 `iasiv5/dsh-m` 提 PR
 
-发布后社区目录按每日节奏更新；当天验证可直接查上游清单：
-
-```powershell
-curl.exe -s https://unpkg.com/dsh-plugin-catalog@latest/index.json | Select-String 'dsh-session-trash-bin'
-```
-
-## 第 2 步：进精选目录（可选，需要 GitHub）
-
-向 [iasiv5/dsh-m](https://github.com/iasiv5/dsh-m) 提 PR，在 `registry.json` 的 `plugins` 数组里加一条：
+在其 `registry.json` 的 `plugins` 数组里加一条（把 `<你的用户名>` 换成实际值）：
 
 ```json
 {
@@ -52,17 +32,57 @@ curl.exe -s https://unpkg.com/dsh-plugin-catalog@latest/index.json | Select-Stri
   "description": "删除会话先进回收站：按工作区分组、可恢复或彻底删除，保留 15 天后自动清理，支持一键清空。",
   "category": "session",
   "tags": ["会话", "回收站", "删除"],
-  "source": "npm",
-  "npm": "dsh-session-trash-bin",
-  "github": "<你的 GitHub 用户名>/dsh-session-trash-bin",
+  "source": "github",
+  "github": "<你的用户名>/dsh-session-trash-bin",
   "screenshots": ["docs/trash-grouped.png", "docs/confirm-empty.png", "docs/trash-empty.png"],
-  "icon": "https://cdn.jsdelivr.net/npm/dsh-session-trash-bin@1/icon.svg"
+  "homepage": "https://github.com/<你的用户名>/dsh-session-trash-bin"
 }
 ```
 
-`screenshots` 与 `icon` 的规约见 dsh-m 仓库的 `docs/registry-copy-guide.md`；`github` 字段需要同时有公开仓库（截图走 `raw.githubusercontent.com` 的 `docs/` 路径，或按该指南使用 jsDelivr）。
+约定（已核对 `dsh-m` 实现）：
 
-## 发布完成后
+- github 源安装时会解析默认分支 HEAD 并**锁定 40 位 commit SHA**（`github:owner/repo#<sha>`），升级靠新 commit；
+- `screenshots` 写仓库内相对路径，详情页通过 `raw.githubusercontent.com/<repo>/HEAD/<path>` 读取；
+- `icon` 可省略，或放仓库里的 `icon.svg` 用同样规则。
 
-- 本地 profile 里已装的是 `link:` 安装（指向 `plugins/dsh-session-trash-bin`）。别人用 npm 版本时，市场卡片会显示「已安装 / 可升级」，两者互不冲突。
-- 升级本插件：改 `package.json` 的 `version`、更新 `CHANGELOG.md`，再 `npm publish`。
+### A3. 别人怎么装
+
+市场里搜到后一键安装，等效于：
+
+```
+install_bundle("github:<你的用户名>/dsh-session-trash-bin#<sha>")
+```
+
+## 路线 B：tarball 分发（不进市场，最省事）
+
+已生成 `dsh-session-trash-bin-1.0.0.tgz`（194 KB，含 README、截图、license）。同事装：
+
+```
+install_bundle("D:\\path\\to\\dsh-session-trash-bin-1.0.0.tgz")
+```
+
+也可以把 tgz 传成 GitHub Releases 资产，用 HTTPS 链接安装（`plugin_manager` 支持 tarball URL 这一种 spec）。缺点是更新要手动换包。
+
+## 路线 C：npm（进社区目录的唯一路径）
+
+进 6000+ 条的社区目录必须公开 npm 包，且需要 npm 账号。本机 `www.npmjs.com` 被 403 拦截（WAF），只能：
+
+```powershell
+npm adduser --auth-type=legacy   # registry API 注册（账号不存在则创建）
+npm login  --auth-type=legacy    # 已注册时
+npm publish
+```
+
+注册后的邮箱验证链接指向 `www.npmjs.com`，本机打不开 → 用手机流量点验证。
+
+## 三条路线对比
+
+| | 能在市场里搜到 | 需要账号 | 更新方式 | 备注 |
+| --- | --- | --- | --- | --- |
+| A. GitHub + 精选 PR | 是（精选目录） | GitHub | push 新 commit + 更新条目 | 推荐；不动 npm |
+| B. tarball | 否 | 无 | 重新发包 | 适合团队内部分发 |
+| C. npm | 是（社区 + 可选精选） | npm | `npm publish` 新版本 | 社区目录唯一入口 |
+
+## 版本纪律
+
+发布新版本时：改 `package.json` 的 `version` → 更新 `CHANGELOG.md` → 打 git tag（`git tag v1.0.1 && git push --tags`）；走 npm 路线则再加一步 `npm publish`。
