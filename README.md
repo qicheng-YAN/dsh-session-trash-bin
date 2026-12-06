@@ -13,6 +13,13 @@
 
 ## 安装
 
+从仓库安装（锁定 commit，社区目录收录后用市场一键装）：
+
+```text
+install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<40-hex-sha>")
+```n
+本地目录安装：
+
 在 DSH 插件市场里搜索 `dsh-session-trash-bin` 安装，或在会话中让 Agent 安装：
 
 ```
@@ -80,3 +87,4 @@
 ## 许可证
 
 MIT
+

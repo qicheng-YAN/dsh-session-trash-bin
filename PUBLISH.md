@@ -1,116 +1,92 @@
-# 发布方式（不只 npm）
+# 发布与市场收录
 
-仓库地址：`git@github.com:qicheng-YAN/dsh-session-trash-bin.git`（公开、默认分支 `main`、当前为空仓库）。
-本地已初始化 git（分支 `main`，tag `v1.0.0`，工作树干净）并配置好远程 `origin` 与专用 SSH key。
+## 现状
 
-DSH 插件市场（`dsh-m`）有**两个目录**：
+- 代码仓库（公开）：https://github.com/qicheng-YAN/dsh-session-trash-bin —— 分支 `main`，tag `v1.0.0`
+- 本机已配好 `origin`（SSH）与专用 key `~/.ssh/dsh_plugin_deploy`
+- **已实测可安装**：`git ls-remote` 解析到 40 位 SHA → `pnpm add github:qicheng-YAN/dsh-session-trash-bin#<sha>` 13 秒装完 15 个文件（与市场安装路径相同）
+- 仓库根已有 `screenshots.json`（市场详情页图库）、`docs/icon-180.png`（180×180 店面图标）
 
-| 目录 | 数据来源 | 收录方式 |
+## 收录通道：认准社区目录
+
+DSH 插件市场（dsh-m）有两个分区，**第三方插件只有一个正规入口**：
+
+| 分区 | 数据来源 | 第三方能否投稿 |
 | --- | --- | --- |
-| 精选目录（36 条，人工策展） | `iasiv5/dsh-m` 仓库的 `registry.json`，条目 `source` 支持 `npm` **或 `github`** | 提 PR；一次性人工审核 |
-| 社区目录（6000+ 条） | npm 包 `dsh-plugin-catalog`（每日从 npm 构建） | 只能通过公开的 npm 包收录 |
+| 社区目录（6000+） | 开源目录仓库 `awesome-dsh-plugin/awesome-dsh-plugin` → npm 包 `dsh-plugin-catalog`（每日构建）→ dsh-m 默认加载 | ✅ 提 PR |
+| 精选目录（36 条） | `iasiv5/dsh-m` 的 `registry.json`，维护者人工策展 | ❌ 官方明确写着「增加第三方插件条目的 PR 会被礼貌关闭」 |
 
-所以**不发 npm 也能进市场**：走精选目录的 `github` 源即可。
+所以**不要**去 iasiv5/dsh-m 提 registry PR —— 那是维护者主动策展的信任面。正确做法是投稿 awesome-dsh-plugin。
 
-## 第 1 步：把代码推到 GitHub
+## 投稿前必须满足（CI 会拦）
 
-本机已生成专用 SSH key：`~/.ssh/dsh_plugin_deploy`（无口令），并在 `~/.ssh/config` 里为 `github.com` 指定了它。
+1. `package.json` 声明 `dsh.bundle` 并在仓库根放 `cordis.patch.yml` —— ✅ 已满足；
+2. **仓库创建满 1 天** —— ⏳ 仓库建于 2026-12-06，**2026-12-07 之后才能通过 CI**；
+3. 仓库加 `dsh-plugin` topic（Settings → Topics）；
+4. 描述必须属实、单行、以句号结尾；不得含营销词。
 
-把下面这把**公钥**加到 GitHub（Settings → SSH and GPG keys → New SSH key）：
+## 投稿步骤
 
-```
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJIuTQfAlNRXae+W2ThQ42PLijpGBIQlUorPDvMc5tZ dsh-session-trash-bin
-```
+1. fork `awesome-dsh-plugin/awesome-dsh-plugin`；
+2. 新增文件 `data/plugins/qicheng-YAN__dsh-session-trash-bin.yml`（内容见下，与 `_market-pr/` 里的同名文件一致）；
+3. 提 PR，标题与正文见下；
+4. 合并后随每日构建进入 `dsh-plugin-catalog`，市场社区分区即可搜到。
 
-加好后执行（或让 Agent 执行）：
+### 条目内容
 
-```powershell
-cd D:\deepseekHarness\Dsh_Project\plugins\dsh-session-trash-bin
-git push -u origin main --tags
-```
-
-## 第 2 步：给 `iasiv5/dsh-m` 提 PR
-
-编辑该仓库的 `registry.json`，在 `plugins` 数组里加入下面这条（位置随意，建议按 category 归到 `session` 附近）：
-
-```json
-{
-  "id": "dsh-session-trash-bin",
-  "name": "会话回收站",
-  "description": "删除会话先进回收站：按工作区分组、可恢复或彻底删除，保留 15 天后自动清理，支持一键清空。",
-  "category": "session",
-  "tags": ["会话", "回收站", "删除"],
-  "source": "github",
-  "github": "qicheng-YAN/dsh-session-trash-bin",
-  "screenshots": ["docs/trash-grouped.png", "docs/confirm-empty.png", "docs/trash-empty.png"],
-  "homepage": "https://github.com/qicheng-YAN/dsh-session-trash-bin"
-}
+```yaml
+url: https://github.com/qicheng-YAN/dsh-session-trash-bin
+name: qicheng-YAN/dsh-session-trash-bin
+category: session
+description:
+  en: "Session recycle bin. Deleting a session from its ⋯ menu moves it into a bin grouped by workspace, where it can be restored or purged; entries expire after 15 days."
+  zh: 会话回收站：删除会话时移入回收站，按工作区分组，可恢复或彻底删除，保留 15 天后自动清理。
+icon: https://raw.githubusercontent.com/qicheng-YAN/dsh-session-trash-bin/main/docs/icon-180.png
 ```
 
-约定（已核对 `dsh-m` 实现）：
-
-- `github` 源安装时解析默认分支 HEAD 并**锁定 40 位 commit SHA**（`github:owner/repo#<sha>`），升级靠新 commit；
-- `screenshots` 写仓库内相对路径，详情页通过 `raw.githubusercontent.com/<repo>/HEAD/<path>` 读取；
-- `icon` 可省略；`homepage` 指向 GitHub 仓库。
+`category` 可选值里 `session` 正对，无需纠结（分类选偏了维护者会直接改）。
 
 ### PR 标题
 
 ```
-feat(registry): add dsh-session-trash-bin (会话回收站, github source)
+feat(catalog): add qicheng-YAN/dsh-session-trash-bin (session)
 ```
 
 ### PR 正文
 
 ```markdown
-### 插件
+### Plugin
 
-**会话回收站 / dsh-session-trash-bin** — 为 Web GUI 补上「删除会话 → 回收站」：
+**Session recycle bin** — adds a real delete flow to the DSH Web GUI:
 
-- 会话「⋯」菜单新增「删除会话」，删除时先归档再移走日志目录（不是简单隐藏）；
-- 侧栏「回收站」入口 + 主区域回收站页，按工作区分组、组按最近删除时间倒序；
-- 每条会话一行、带边框，右侧「恢复 / 彻底删除」两个图标；
-- 保留 15 天（`retentionDays` 可配），到期自动彻底删除；右上「清空回收站」在页面正中弹窗确认（确认左、取消右）；
-- 长列表独立滚动，标题与工作区小标题吸顶。
+- "Delete session" row in the session ⋯ menu: archives the session, then moves its log
+  directory out of `<DSH_HOME>/sessions` into a trash store, so it really leaves the disk
+  view instead of being hidden;
+- a `回收站 / Recycle bin` entry in the sidebar plus a main-panel page grouped by workspace,
+  newest deletion first, one bordered row per session with restore and permanent-delete icons;
+- retention 15 days (`retentionDays` configurable), swept on open and hourly;
+- "Empty bin" asks for confirmation in a centered dialog.
 
-### 类型
+### Type
 
-- [x] 插件（plugin / bundle）
-- 目录：精选（curated registry）
-
-### 清单
-
-- [x] 源码仓库公开：https://github.com/qicheng-YAN/dsh-session-trash-bin
-- [x] README 含安装、配置、数据位置与限制说明
-- [x] 截图 3 张（docs/）
-- [x] LICENSE（MIT）
-- [x] 在 DSH 0.2.2-rc.5 上本地实测：删除、恢复、单条彻底删除、清空、30→15 天清扫、分组排序
-
-### 备注
-
-`source` 使用 `github` 源（未发布到 npm）；安装 spec 会被锁定到 commit SHA。
+- [x] Plugin (bundle) — `dsh.bundle` + `cordis.patch.yml` in the repo root
+- [x] Repository is public: https://github.com/qicheng-YAN/dsh-session-trash-bin
+- [x] `screenshots.json` at repo root (3 images), `docs/icon-180.png` as storefront icon
+- [x] LICENSE (MIT), README with install/config/data-location/limits
+- [x] Tested on DSH 0.2.2-rc.5 (Web): delete, restore, single purge, empty-all, retention sweep, grouping order
 ```
 
 ## 别人怎么装
 
-市场里一键安装，等效于：
-
-```
-install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<sha>")
+```text
+install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<40-hex-sha>")
 ```
 
-## 备选：tarball 分发（不进市场）
+或本地 tarball：`install_bundle("D:\\path\\dsh-session-trash-bin-1.0.0.tgz")`。
 
-已生成 `dsh-session-trash-bin-1.0.0.tgz`（194 KB）。同事装：
+## 备选：npm（可选，只为拿到下载量与更稳的安装线路）
 
-```
-install_bundle("D:\\path\\to\\dsh-session-trash-bin-1.0.0.tgz")
-```
-
-也可把 tgz 传到 GitHub Releases，用 HTTPS 链接安装（`plugin_manager` 支持 tarball URL 这种 spec）。
-
-## 备选：npm（社区目录唯一入口）
-
-本机 `www.npmjs.com` 被 403 拦截（WAF），只能走 registry API：
+npm 名 `dsh-session-trash` 已被他人占用，本包用 `dsh-session-trash-bin`（已确认可用）。本机 `www.npmjs.com` 被 WAF 拦（403），但 `registry.npmjs.org` 可达，只能走 legacy 认证：
 
 ```powershell
 npm adduser --auth-type=legacy   # 注册（账号不存在则创建）
@@ -118,16 +94,13 @@ npm login  --auth-type=legacy    # 已注册时
 npm publish
 ```
 
-注册后邮箱验证链接指向 `www.npmjs.com`，本机打不开 → 用手机流量点验证。社区目录每日构建，次日可搜。
+注册后的验证邮件链接指向 `www.npmjs.com`，本机打不开 → 用手机流量点开验证。社区目录不要求 npm，发布只是锦上添花。
 
-## 路线对比
+## 已知网络限制（本机）
 
-| | 能在市场里搜到 | 需要账号 | 更新方式 |
-| --- | --- | --- | --- |
-| GitHub + 精选 PR | 是（精选目录） | GitHub（已有） | push 新 commit |
-| tarball | 否 | 无 | 重新发包 |
-| npm | 是（社区 + 精选） | npm | `npm publish` 新版本 |
+- `raw.githubusercontent.com` 与 `cdn.jsdelivr.net` 在本机被阻断（TCP 超时）→ 市场**详情页截图**在本机看不出来；dsh-m 0.9.77 起有 jsDelivr 镜像兜底，但两条腿都在墙外；
+- `github.com`、`api.github.com`、`registry.npmjs.org`、`registry.npmmirror.com` 正常 → 社区目录清单（npmmirror 线路）与安装都不受影响。
 
 ## 版本纪律
 
-发布新版本：改 `package.json` 的 `version` → 更新 `CHANGELOG.md` → `git tag vX.Y.Z && git push --tags`；github 源无需改 registry 条目（安装时按 HEAD 重新锁 SHA），npm 源需再 `npm publish`。
+发新版本：改 `package.json` 的 `version` → 更新 `CHANGELOG.md` → `git tag vX.Y.Z && git push --tags`。社区目录按默认分支 HEAD 抓取，条目无需改动；npm 源则需再 `npm publish`。
