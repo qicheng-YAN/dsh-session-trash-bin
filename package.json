@@ -55,5 +55,13 @@
     "engines": {
       "dsh": ">=0.2.2-rc.1"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qicheng-YAN/dsh-session-trash-bin.git"
+  },
+  "homepage": "https://github.com/qicheng-YAN/dsh-session-trash-bin#readme",
+  "bugs": {
+    "url": "https://github.com/qicheng-YAN/dsh-session-trash-bin/issues"
   }
 }
