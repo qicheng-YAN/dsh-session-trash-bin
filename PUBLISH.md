@@ -2,7 +2,7 @@
 
 ## 现状
 
-- 代码仓库（公开）：https://github.com/qicheng-YAN/dsh-session-trash-bin —— 分支 `main`，tag `v1.0.0`
+- 代码仓库（公开）：https://github.com/qicheng-YAN/dsh-session-trash-bin —— 分支 `main`，tag `v1.0.0`、`v1.1.0`（2026-12-13，工作区折叠到 4 条 + 展开箭头）
 - 本机已配好 `origin`（SSH）与专用 key `~/.ssh/dsh_plugin_deploy`
 - **已实测可安装**：`git ls-remote` 解析到 40 位 SHA → `pnpm add github:qicheng-YAN/dsh-session-trash-bin#<sha>` 13 秒装完 15 个文件（与市场安装路径相同）
 - 仓库根已有 `screenshots.json`（市场详情页图库）、`docs/icon-180.png`（180×180 店面图标）
@@ -63,7 +63,8 @@ feat(catalog): add qicheng-YAN/dsh-session-trash-bin (session)
   directory out of `<DSH_HOME>/sessions` into a trash store, so it really leaves the disk
   view instead of being hidden;
 - a `回收站 / Recycle bin` entry in the sidebar plus a main-panel page grouped by workspace,
-  newest deletion first, one bordered row per session with restore and permanent-delete icons;
+  newest deletion first: each workspace is one bordered frame that shows its four newest
+  sessions and folds the rest behind a chevron, with restore and permanent-delete icons per row;
 - retention 15 days (`retentionDays` configurable), swept on open and hourly;
 - "Empty bin" asks for confirmation in a centered dialog.
 
