@@ -63,7 +63,7 @@ install_bundle("github:qicheng-YAN/dsh-session-trash-bin#<40-hex-sha>")
 
 按工作区分组（最新删除的工作区排最上面）：
 
-![回收站分组](docs/trash-grouped.png)
+![回收站分组（界面示意）](docs/trash-grouped.png)
 
 清空回收站的居中确认弹窗（确认在左、取消在右）：
 
