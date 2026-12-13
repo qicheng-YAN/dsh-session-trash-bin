@@ -50,6 +50,8 @@ window.__ModuleLoader__.load({
         ungrouped: '未分组工作区',
         untitled: '未命名会话',
         count: '{count} 个会话',
+        more: '展开其余 {count} 个',
+        less: '收起',
         loading: '正在读取回收站…'
       },
       en: {
@@ -79,17 +81,19 @@ window.__ModuleLoader__.load({
         ungrouped: 'Ungrouped workspace',
         untitled: 'Untitled session',
         count: '{count} sessions',
+        more: 'Show {count} more',
+        less: 'Collapse',
         loading: 'Reading the recycle bin…'
       }
     }
 
     const CSS = `
-.dsh-trash-page{display:flex;flex:1 1 auto;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;overflow:hidden;padding:20px 24px 0;font-family:var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);font-size:var(--dsw-font-s-14,14px);line-height:20px;color:var(--dsw-alias-label-primary,#1f2329)}
+.dsh-trash-page{display:flex;flex:1 1 auto;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;overflow:hidden;padding:20px 24px 0;font-family:var(--dsw-font-family,system-ui,-apple-system,"Segoe UI",sans-serif);font-size:var(--dsw-font-s-14-font-size,14px);line-height:20px;color:var(--dsw-alias-label-primary,#1f2329)}
 .dsh-trash-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
 .dsh-trash-heading{display:flex;flex-direction:column;gap:6px}
-.dsh-trash-title{font-size:var(--dsw-font-m-18,18px);font-weight:600;line-height:26px;color:var(--dsw-alias-label-primary,#1f2329)}
-.dsh-trash-subtitle{font-size:var(--dsw-font-xs-13,13px);color:var(--dsw-alias-label-tertiary,#86909c)}
-.dsh-trash-emptybin{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:var(--dsw-radius-sm,6px);background:transparent;font:inherit;font-size:var(--dsw-font-xs-13,13px);color:var(--dsw-alias-label-secondary,#4e5969);cursor:pointer}
+.dsh-trash-title{font-size:var(--dsw-font-m-18-font-size,16px);font-weight:600;line-height:26px;color:var(--dsw-alias-label-primary,#1f2329)}
+.dsh-trash-subtitle{font-size:var(--dsw-font-xs-13-font-size,13px);color:var(--dsw-alias-label-tertiary,#86909c)}
+.dsh-trash-emptybin{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:var(--dsw-radius-sm,6px);background:transparent;font:inherit;font-size:var(--dsw-font-xs-13-font-size,13px);color:var(--dsw-alias-label-secondary,#4e5969);cursor:pointer}
 .dsh-trash-emptybin:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.04));color:var(--dsw-alias-state-error-primary,#f43146);border-color:var(--dsw-alias-state-error-primary,#f43146)}
 .dsh-trash-emptybin:disabled{opacity:.45;cursor:default}
 .dsh-trash-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 0 40px;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l2,#c9cdd4) transparent}
@@ -98,34 +102,50 @@ window.__ModuleLoader__.load({
 .dsh-trash-body::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l2,#c9cdd4);border-radius:8px;border:3px solid transparent;background-clip:content-box}
 .dsh-trash-body::-webkit-scrollbar-thumb:hover{background:var(--dsw-alias-border-l4,#c9cdd4);background-clip:content-box}
 .dsh-trash-groups{display:flex;flex-direction:column;gap:18px}
-.dsh-trash-group{display:flex;flex-direction:column;gap:8px}
-.dsh-trash-grouphead{display:flex;align-items:baseline;gap:8px;min-width:0;position:sticky;top:0;z-index:1;padding:4px 0;background:var(--dsw-alias-bg-base,#fff)}
-.dsh-trash-groupname{font-size:var(--dsw-font-xs-13,13px);font-weight:600;color:var(--dsw-alias-label-primary,#1f2329);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsh-trash-grouppath{font-size:var(--dsw-font-xxs-12,12px);color:var(--dsw-alias-label-tertiary,#86909c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
-.dsh-trash-groupcount{font-size:var(--dsw-font-xxs-12,12px);color:var(--dsw-alias-label-tertiary,#86909c);white-space:nowrap}
-.dsh-trash-row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:var(--dsw-radius-lg,10px)}
+.dsh-trash-group{display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:var(--dsw-radius-lg,10px);background:var(--dsw-alias-bg-base,#fff)}
+.dsh-trash-grouphead{display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 2px}
+.dsh-trash-groupname{font-size:var(--dsw-font-xs-13-font-size,13px);font-weight:600;color:var(--dsw-alias-label-primary,#1f2329);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-trash-grouppath{font-size:var(--dsw-font-xxs-12-font-size,12px);color:var(--dsw-alias-label-tertiary,#86909c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.dsh-trash-groupcount{font-size:var(--dsw-font-xxs-12-font-size,12px);color:var(--dsw-alias-label-tertiary,#86909c);white-space:nowrap}
+.dsh-trash-rows{display:flex;flex-direction:column;gap:8px}
+.dsh-trash-more{display:flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;border:1px dashed var(--dsw-alias-border-l2,#e5e6eb);border-radius:var(--dsw-radius-sm,6px);background:transparent;font:inherit;font-size:var(--dsw-font-xxs-12-font-size,12px);color:var(--dsw-alias-label-tertiary,#86909c);cursor:pointer}
+.dsh-trash-more:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.03));border-color:var(--dsw-alias-border-l4,#c9cdd4);color:var(--dsw-alias-label-secondary,#4e5969)}
+.dsh-trash-more__chevron{display:inline-flex;transition:transform .16s ease}
+.dsh-trash-more--open .dsh-trash-more__chevron{transform:rotate(180deg)}
+.dsh-trash-row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border:1px solid var(--dsw-alias-border-l2,#e5e6eb);border-radius:var(--dsw-radius-lg,10px);background:var(--dsw-alias-bg-secondary,rgba(0,0,0,.02))}
 .dsh-trash-row:hover{border-color:var(--dsw-alias-border-l4,#c9cdd4);background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.03))}
 .dsh-trash-rowmain{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.dsh-trash-rowtitle{font-size:var(--dsw-font-s-14,14px);color:var(--dsw-alias-label-primary,#1f2329);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsh-trash-rowmeta{font-size:var(--dsw-font-xxs-12,12px);color:var(--dsw-alias-label-tertiary,#86909c);display:flex;gap:8px;flex-wrap:wrap}
+.dsh-trash-rowtitle{font-size:var(--dsw-font-s-14-font-size,14px);color:var(--dsw-alias-label-primary,#1f2329);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-trash-rowmeta{font-size:var(--dsw-font-xxs-12-font-size,12px);color:var(--dsw-alias-label-tertiary,#86909c);display:flex;gap:8px;flex-wrap:wrap}
 .dsh-trash-rowactions{display:flex;align-items:center;gap:4px;flex:none}
 .dsh-trash-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,#4e5969);cursor:pointer}
 .dsh-trash-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.06));color:var(--dsw-alias-label-primary,#1f2329)}
 .dsh-trash-iconbtn--danger:hover{color:var(--dsw-alias-state-error-primary,#f43146);background:var(--dsw-alias-interactive-bg-hover-danger,rgba(244,49,70,.1))}
+.dsh-trash-menuitem{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:6px 8px;border:0;border-radius:var(--dsw-radius-md,8px);background:transparent;color:var(--dsw-alias-label-primary,#1f2329);font-family:inherit;font-size:13px;line-height:20px;text-align:left;cursor:pointer}
+@media (hover:hover){.dsh-trash-menuitem:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.04))}}
+.dsh-trash-menuitem:focus-visible{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.04));outline:none}
+.dsh-trash-menuitem:disabled{opacity:.4;cursor:default}
+.dsh-trash-menuitem__icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:14px;height:14px;color:var(--dsw-alias-menu-icon,currentColor)}
+.dsh-trash-menuitem__icon svg{flex:none}
+.dsh-trash-menuitem__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-trash-menuitem--danger{color:var(--dsw-alias-state-error-primary,#f43146);font-size:13.5px;line-height:21px}
+.dsh-trash-menuitem--danger .dsh-trash-menuitem__icon{color:var(--dsw-alias-state-error-primary,#f43146)}
+@media (hover:hover){.dsh-trash-menuitem--danger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover-danger,rgba(244,49,70,.1))}}
+.dsh-trash-menuitem--danger:focus-visible{background:var(--dsw-alias-interactive-bg-hover-danger,rgba(244,49,70,.1))}
 .dsh-trash-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:72px 16px;text-align:center;color:var(--dsw-alias-label-tertiary,#86909c)}
-.dsh-trash-emptytitle{font-size:var(--dsw-font-s-14,14px);color:var(--dsw-alias-label-secondary,#4e5969)}
-.dsh-trash-emptyhint{font-size:var(--dsw-font-xxs-12,12px);max-width:380px}
+.dsh-trash-emptytitle{font-size:var(--dsw-font-s-14-font-size,14px);color:var(--dsw-alias-label-secondary,#4e5969)}
+.dsh-trash-emptyhint{font-size:var(--dsw-font-xxs-12-font-size,12px);max-width:380px}
 .dsh-trash-backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.35))}
 .dsh-trash-dialog{box-sizing:border-box;width:380px;max-width:calc(100vw - 48px);padding:20px;border-radius:var(--dsw-radius-panel,12px);background:var(--dsw-alias-bg-base,#fff);box-shadow:var(--dsw-shadow-lv3,0 8px 28px rgba(0,0,0,.2));font-family:var(--dsw-font-family,system-ui,sans-serif);color:var(--dsw-alias-label-primary,#1f2329)}
-.dsh-trash-dialogtitle{font-size:var(--dsw-font-base-16,16px);font-weight:600;line-height:24px;margin-bottom:10px}
-.dsh-trash-dialogbody{font-size:var(--dsw-font-s-14,14px);line-height:22px;color:var(--dsw-alias-label-secondary,#4e5969)}
+.dsh-trash-dialogtitle{font-size:var(--dsw-font-base-16-font-size,16px);font-weight:600;line-height:24px;margin-bottom:10px}
+.dsh-trash-dialogbody{font-size:var(--dsw-font-s-14-font-size,14px);line-height:22px;color:var(--dsw-alias-label-secondary,#4e5969)}
 .dsh-trash-dialogactions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-.dsh-trash-btn{height:32px;padding:0 16px;border-radius:var(--dsw-radius-sm,6px);font:inherit;font-size:var(--dsw-font-s-14,14px);cursor:pointer}
+.dsh-trash-btn{height:32px;padding:0 16px;border-radius:var(--dsw-radius-sm,6px);font:inherit;font-size:var(--dsw-font-s-14-font-size,14px);cursor:pointer}
 .dsh-trash-btn--ghost{border:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:transparent;color:var(--dsw-alias-label-secondary,#4e5969)}
 .dsh-trash-btn--ghost:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.04))}
 .dsh-trash-btn--danger{border:1px solid transparent;background:var(--dsw-alias-state-error-primary,#f43146);color:#fff}
 .dsh-trash-btn--danger:hover{opacity:.9}
-.dsh-trash-toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:2147483001;max-width:420px;padding:9px 16px;border-radius:var(--dsw-radius-md,8px);background:var(--dsw-alias-bg-overlay,#1f2329);color:#fff;font-family:var(--dsw-font-family,system-ui,sans-serif);font-size:var(--dsw-font-xs-13,13px);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18))}
+.dsh-trash-toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:2147483001;max-width:420px;padding:9px 16px;border-radius:var(--dsw-radius-md,8px);background:var(--dsw-alias-bg-overlay,#1f2329);color:#fff;font-family:var(--dsw-font-family,system-ui,sans-serif);font-size:var(--dsw-font-xs-13-font-size,13px);box-shadow:var(--dsw-shadow-lv2,0 4px 16px rgba(0,0,0,.18))}
 .dsh-trash-toast--error{background:var(--dsw-alias-state-error-primary,#f43146)}
 `
 
@@ -241,6 +261,17 @@ window.__ModuleLoader__.load({
       h('path', { d: 'M3 3.6v4h4' }))
     }
 
+    /** @param props - icon size. @returns the chevron glyph used by the group expander. */
+    function ChevronIcon({ size }) {
+      const edge = size || 16
+      return h('svg', {
+        viewBox: '0 0 16 16', width: edge, height: edge, 'aria-hidden': true,
+        fill: 'none', stroke: 'currentColor', strokeWidth: 1.4,
+        strokeLinecap: 'round', strokeLinejoin: 'round',
+      },
+      h('path', { d: 'M4 6.2 8 10l4-3.8' }))
+    }
+
     /**
      * Sidebar rail icon; the sidebar owns the button, label and selected state.
      * @param props - requested edge and whether the panel is selected.
@@ -272,14 +303,13 @@ window.__ModuleLoader__.load({
         })
       }, [store, t, setMenuOpen, props.sessionId, props.displayTitle])
       return h('button', {
-        type: 'button', role: 'menuitem', className: 'dsh-trash-menuitem', onClick,
-        style: {
-          display: 'flex', alignItems: 'center', gap: '8px', width: '100%',
-          padding: '6px 12px', border: '0', background: 'transparent', cursor: 'pointer',
-          font: 'inherit', textAlign: 'left', color: 'var(--dsw-alias-label-primary,#1f2329)',
-          fontSize: 'var(--dsw-font-xs-13,13px)',
-        },
-      }, h(TrashIcon, { size: 14 }), h('span', null, text(t, 'deleteSession')))
+        type: 'button', role: 'menuitem', className: 'dsh-trash-menuitem dsh-trash-menuitem--danger', onClick,
+      },
+      // The glyph only inks ~74% of its 16px viewBox, while the menu's own
+      // icons ink ~84% of theirs; render at 17 inside the 14px slot so the
+      // trash can matches the neighbouring items instead of looking squat.
+      h('span', { className: 'dsh-trash-menuitem__icon' }, h(TrashIcon, { size: 17 })),
+      h('span', { className: 'dsh-trash-menuitem__label' }, text(t, 'deleteSession')))
     }
 
     /**
@@ -344,6 +374,60 @@ window.__ModuleLoader__.load({
       return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} ${pad(value.getHours())}:${pad(value.getMinutes())}`
     }
 
+    /** @param props - one entry plus the page handlers. @returns a single session row. */
+    function TrashRow({ entry, retentionDays, t, onRestore, onPurge }) {
+      const remaining = Math.max(0, Math.ceil((entry.deletedAt + retentionDays * DAY - Date.now()) / DAY))
+      const label = entry.title && entry.title !== entry.sessionId ? entry.title : text(t, 'untitled')
+      return h('div', { className: 'dsh-trash-row' },
+        h('div', { className: 'dsh-trash-rowmain' },
+          h('div', { className: 'dsh-trash-rowtitle', title: entry.title }, label),
+          h('div', { className: 'dsh-trash-rowmeta' },
+            h('span', null, `${text(t, 'deletedAt')} ${formatStamp(entry.deletedAt)}`),
+            h('span', null, `${text(t, 'expiresIn')} ${remaining} ${text(t, 'days')}`))),
+        h('div', { className: 'dsh-trash-rowactions' },
+          h('button', {
+            type: 'button', className: 'dsh-trash-iconbtn', title: text(t, 'restoreHint'),
+            'aria-label': text(t, 'restore'), onClick: () => onRestore(entry.sessionId),
+          }, h(RestoreIcon, { size: 16 })),
+          h('button', {
+            type: 'button', className: 'dsh-trash-iconbtn dsh-trash-iconbtn--danger',
+            title: text(t, 'deleteForeverHint'), 'aria-label': text(t, 'deleteForever'),
+            onClick: () => onPurge(entry.sessionId),
+          }, h(TrashIcon, { size: 16 }))))
+    }
+
+    /* One workspace keeps the panel short: the newest four deletions stay open,
+       the rest wait behind the chevron under the frame. */
+    const COLLAPSED_ROWS = 4
+
+    /**
+     * One workspace frame: header, at most `COLLAPSED_ROWS` rows, and the expander.
+     * @param props - the group plus the page handlers.
+     * @returns the frame.
+     */
+    function WorkspaceGroup({ group, retentionDays, t, onRestore, onPurge }) {
+      const [open, setOpen] = React.useState(false)
+      const hidden = group.entries.length - COLLAPSED_ROWS
+      const visible = open ? group.entries : group.entries.slice(0, COLLAPSED_ROWS)
+      return h('div', { className: 'dsh-trash-group' },
+        h('div', { className: 'dsh-trash-grouphead' },
+          h('span', { className: 'dsh-trash-groupname' }, group.title || text(t, 'ungrouped')),
+          h('span', { className: 'dsh-trash-groupcount' }, text(t, 'count', { count: group.entries.length })),
+          group.path.length > 0 ? h('span', { className: 'dsh-trash-grouppath', title: group.path }, group.path) : null),
+        h('div', { className: 'dsh-trash-rows' }, visible.map((entry) => h(TrashRow, {
+          key: entry.sessionId, entry, retentionDays, t, onRestore, onPurge,
+        }))),
+        hidden > 0 ? h('button', {
+          type: 'button',
+          className: open ? 'dsh-trash-more dsh-trash-more--open' : 'dsh-trash-more',
+          'aria-expanded': open,
+          title: text(t, open ? 'less' : 'more', { count: hidden }),
+          onClick: () => setOpen(!open),
+        },
+        h('span', { className: 'dsh-trash-more__chevron' }, h(ChevronIcon, { size: 14 })),
+        h('span', null, text(t, open ? 'less' : 'more', { count: hidden }))) : null)
+    }
+
     /**
      * The recycle-bin page.
      * @param props - injected store and translator.
@@ -391,31 +475,9 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-trash-emptyhint' }, text(t, 'emptyHint')))
       } else {
         body = h('div', { className: 'dsh-trash-groups' }, groups.map((group) =>
-          h('div', { className: 'dsh-trash-group', key: group.key },
-            h('div', { className: 'dsh-trash-grouphead' },
-              h('span', { className: 'dsh-trash-groupname' }, group.title || text(t, 'ungrouped')),
-              h('span', { className: 'dsh-trash-groupcount' }, text(t, 'count', { count: group.entries.length })),
-              group.path.length > 0 ? h('span', { className: 'dsh-trash-grouppath', title: group.path }, group.path) : null),
-            group.entries.map((entry) => {
-              const remaining = Math.max(0, Math.ceil((entry.deletedAt + snapshot.retentionDays * DAY - Date.now()) / DAY))
-              const label = entry.title && entry.title !== entry.sessionId ? entry.title : text(t, 'untitled')
-              return h('div', { className: 'dsh-trash-row', key: entry.sessionId },
-                h('div', { className: 'dsh-trash-rowmain' },
-                  h('div', { className: 'dsh-trash-rowtitle', title: entry.title }, label),
-                  h('div', { className: 'dsh-trash-rowmeta' },
-                    h('span', null, `${text(t, 'deletedAt')} ${formatStamp(entry.deletedAt)}`),
-                    h('span', null, `${text(t, 'expiresIn')} ${remaining} ${text(t, 'days')}`))),
-                h('div', { className: 'dsh-trash-rowactions' },
-                  h('button', {
-                    type: 'button', className: 'dsh-trash-iconbtn', title: text(t, 'restoreHint'),
-                    'aria-label': text(t, 'restore'), onClick: () => onRestore(entry.sessionId),
-                  }, h(RestoreIcon, { size: 16 })),
-                  h('button', {
-                    type: 'button', className: 'dsh-trash-iconbtn dsh-trash-iconbtn--danger',
-                    title: text(t, 'deleteForeverHint'), 'aria-label': text(t, 'deleteForever'),
-                    onClick: () => onPurge(entry.sessionId),
-                  }, h(TrashIcon, { size: 16 }))))
-            }))))
+          h(WorkspaceGroup, {
+            key: group.key, group, retentionDays: snapshot.retentionDays, t, onRestore, onPurge,
+          })))
       }
 
       return h('div', { className: 'dsh-trash-page' },
